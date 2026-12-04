@@ -74,8 +74,10 @@ bool CameraImageWrapper::setImage(QImage newImage)
 
     image = newImage.copy();
 
-    if(image.width() > 640)
-        image = image.scaled(640, image.height(), Qt::KeepAspectRatio, isSmoothTransformationEnabled ? Qt::SmoothTransformation : Qt::FastTransformation);
+    // Dense codes (e.g. Google Authenticator exports) need more resolution than 640 px,
+    // and smooth scaling keeps module edges intact when shrinking camera pictures
+    if(image.width() > 1600)
+        image = image.scaled(1600, image.height(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
     return true;
 }
 
