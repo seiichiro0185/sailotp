@@ -58,7 +58,8 @@ function decodeMigration(url) {
   }
 
   var result = {"tokens": [], "skipped": [],
-    "batchSize": protoInt(payload, 3, 1), "batchIndex": protoInt(payload, 4, 0)};
+    "batchSize": protoInt(payload, 3, 1), "batchIndex": protoInt(payload, 4, 0),
+    "batchId": protoInt(payload, 5, 0)};
   var entries = payload[1] || [];
 
   for (var i = 0; i < entries.length; i++) {

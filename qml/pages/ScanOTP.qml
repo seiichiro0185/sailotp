@@ -44,6 +44,11 @@ Page {
   property QtObject parentPage: null
   property bool scanning: false
   property string pendingImage: ""
+  // Google Authenticator import progress
+  property string importTitle: ""
+  property string importDetails: ""
+  property var importedBatches: []
+  property int importBatchId: -1
   property string hint: qsTr("Tap the picture to start / stop scanning. Pull down to add Token manually or to scan a picture.")
 
   Component.onDestruction: fileIO.remove(XDG_CACHE_DIR + "/qrscan.jpg")
@@ -81,16 +86,29 @@ Page {
     }
     if (added > 0) parentPage.refreshOTPList();
 
-    var msg = qsTr("Imported %1 Token(s).").arg(added);
+    var msg = qsTr("%1 new Token(s) added.").arg(added);
     if (existing > 0) msg += " " + qsTr("%1 already existed.").arg(existing);
     if (res.skipped.length > 0) msg += " " + qsTr("%1 skipped (unsupported algorithm).").arg(res.skipped.length);
 
-    if (res.batchSize > 1 && res.batchIndex + 1 < res.batchSize) {
-      hint = qsTr("Code %1 of %2 imported. Tap the picture to scan the next one.").arg(res.batchIndex + 1).arg(res.batchSize);
-      notify.show(msg, 5000);
-    } else {
+    // Remember which codes of a multi-code export were scanned
+    var batches = res.batchId === importBatchId ? importedBatches.slice() : [];
+    importBatchId = res.batchId;
+    if (batches.indexOf(res.batchIndex) < 0) batches.push(res.batchIndex);
+    importedBatches = batches;
+
+    var missing = [];
+    for (var b = 0; b < res.batchSize; b++) {
+      if (batches.indexOf(b) < 0) missing.push(b + 1);
+    }
+
+    if (missing.length === 0) {
+      // Everything imported, back to the token list
       pageStack.pop();
-      notify.show(msg, 5000);
+      notify.show(qsTr("Import finished.") + " " + msg, 6000);
+    } else {
+      importTitle = qsTr("Code %1 of %2 imported").arg(res.batchIndex + 1).arg(res.batchSize);
+      importDetails = msg + "\n\n" + qsTr("Still to scan: code %1.").arg(missing.join(", ")) + "\n"
+          + qsTr("Show the next code on the other phone, then tap here to scan it.");
     }
   }
 
@@ -133,7 +151,7 @@ Page {
 
     PageHeader {
       id: header
-      title: scanning ? qsTr("Scanning...") : qsTr("Scan Code")
+      title: scanning ? qsTr("Scanning...") : (importTitle !== "" ? qsTr("Import") : qsTr("Scan Code"))
     }
 
     Camera {
@@ -150,6 +168,7 @@ Page {
 
       onTagFound: {
         scanning = false
+        scanTimer.stop()
         // The picture may contain secrets, don't leave it in the cache
         fileIO.remove(XDG_CACHE_DIR + "/qrscan.jpg");
         if (URL.isMigration(tag)) {
@@ -202,6 +221,46 @@ Page {
           } else {
             scanning = true;
             scanTimer.start();
+          }
+        }
+      }
+
+      BusyIndicator {
+        anchors.centerIn: parent
+        size: BusyIndicatorSize.Large
+        running: scanning
+      }
+
+      // Result of the last Google Authenticator code, covers the preview
+      // until the user taps to scan the next code
+      Rectangle {
+        anchors.fill: parent
+        visible: importTitle !== "" && !scanning
+        color: Theme.rgba(Theme.highlightDimmerColor, 0.9)
+
+        Column {
+          anchors.centerIn: parent
+          width: parent.width - 2*Theme.paddingLarge
+          spacing: Theme.paddingLarge
+
+          Image {
+            anchors.horizontalCenter: parent.horizontalCenter
+            source: "image://theme/icon-l-acknowledge"
+          }
+          Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            font.pixelSize: Theme.fontSizeLarge
+            color: Theme.highlightColor
+            text: importTitle
+          }
+          Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            font.pixelSize: Theme.fontSizeSmall
+            text: importDetails
           }
         }
       }
