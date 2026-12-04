@@ -6,6 +6,8 @@ One can add new OTP-entries using the pulley-menu. Codes can be added using the 
 
 The main view of the app will show a list off all entries and their current One-Time-Tokens. The entries will be regenerated every 30 seconds, the remaining time for the current tokens is shown through a progress bar at the top of the app. HOTP-type tokens are not updated automatically, instead a refresh button is shown on the right of the token to calculate the next value and increment the counter. An entry can be edited, deleted or moved up and down in the list by long-pressing on it.
 
+Tokens can also be imported from Google Authenticator: on the old phone use "Transfer accounts" -> "Export accounts" and scan the shown QR-Code(s) with SailOTP. All accounts in the code are added at once; if the export consists of several codes, scan them one after another. Instead of scanning with the camera, a photo or screenshot of the code can be picked with "Scan from picture" from the pulley menu of the scan page. Only SHA1 tokens are supported, others are skipped.
+
 In edit-mode one can show a QR-Code of the entry (e.g. for importing it on another device) through the pulley menu.
 
 One entry can be stared by tapping the star icon on the left. the stared item will be shown on the ActiveCover. If the Token is timer based, it will be refreshed every 30 seconds. 5 seconds before the token changes it's color will change to red. For counter based tokens a cover action to calculate the next token is shown instead. The item can be unstared by tapping the star icon again on the main view.

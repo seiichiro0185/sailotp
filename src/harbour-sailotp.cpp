@@ -33,6 +33,7 @@
 #include "fileio.h"
 #include "qcipher.h"
 #include "qzxing.h"
+#include "qrscanner.h"
 #include "qqrencode.h"
 
 void migrateLocalStorage()
@@ -69,6 +70,7 @@ int main(int argc, char *argv[])
     // QZXing QR Decoder
     QZXing qrdecoder;
     qrdecoder.registerQMLTypes();
+    qmlRegisterType<QRScanner>("harbour.sailotp.QRScanner", 1, 0, "QRScanner");
 
     // Internationalization, Load the Language
     QString locale = QLocale::system().name();

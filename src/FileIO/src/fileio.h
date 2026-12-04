@@ -47,6 +47,7 @@ public:
   Q_INVOKABLE bool exists();
   Q_INVOKABLE bool exists(const QString& filename);
   Q_INVOKABLE bool mkpath(const QString& dirpath);
+  Q_INVOKABLE bool remove(const QString& filename);
 
   QString source() { return mSource; };
 

@@ -2,6 +2,7 @@
 
 #include <QtCore>
 #include <zxing/common/GlobalHistogramBinarizer.h>
+#include <zxing/common/HybridBinarizer.h>
 #include <zxing/Binarizer.h>
 #include <zxing/BinaryBitmap.h>
 #include <zxing/MultiFormatReader.h>
@@ -84,7 +85,16 @@ QString QZXing::decodeImage(QImage image)
 
         DecodeHints hints((int)supportedFormats);
 
-        result = ((MultiFormatReader*)decoder)->decode(binary, hints);
+        try {
+            result = ((MultiFormatReader*)decoder)->decode(binary, hints);
+        } catch(zxing::Exception& e) {
+            // The global histogram binarizer fails on dense codes (e.g. Google
+            // Authenticator exports) and uneven lighting, retry with the hybrid one
+            Ref<Binarizer> hybrid(new HybridBinarizer(source));
+            Ref<BinaryBitmap> hybridBinary(new BinaryBitmap(hybrid));
+            hints.setTryHarder(true);
+            result = ((MultiFormatReader*)decoder)->decode(hybridBinary, hints);
+        }
 
         QString string = QString(result->getText()->getText().c_str());
         emit tagFound(string);
