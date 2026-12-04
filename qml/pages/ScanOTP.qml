@@ -31,7 +31,7 @@ import QtQuick 2.0
 import QtMultimedia 5.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
-import harbour.sailotp.QZXing 2.2
+import harbour.sailotp.QRScanner 1.0
 import harbour.sailotp.FileIO 1.0
 import "../lib/urldecoder.js" as URL
 import "../lib/storage.js" as DB
@@ -143,7 +143,7 @@ Page {
       imageCapture.onImageSaved: { decoder.decodeImageFromFile(path); }
     }
 
-    QZXing {
+    QRScanner {
       id: decoder
 
       onTagFound: {

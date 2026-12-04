@@ -49,4 +49,5 @@ TRANSLATIONS = translations/harbour-sailotp-de.ts \
 include(src/qzxing/QZXing.pri)
 include(src/FileIO/FileIO.pri)
 include(src/QCipher/QCipher.pri)
-include(src/qqrencode/qqrencode.pri)   
+include(src/qqrencode/qqrencode.pri)
+include(src/QRScanner/QRScanner.pri)   
