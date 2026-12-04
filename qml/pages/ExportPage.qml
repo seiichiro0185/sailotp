@@ -94,6 +94,11 @@ Dialog {
 
     PullDownMenu {
       MenuItem {
+        text: qsTr("Import from Google Authenticator")
+        visible: mode == "import"
+        onClicked: pageStack.push(Qt.resolvedUrl("ScanOTP.qml"), {parentPage: parentPage})
+      }
+      MenuItem {
         text: mode == "export" ? qsTr("Import") : qsTr("Export")
         onClicked: {
           if (mode == "export") {
@@ -198,7 +203,7 @@ Dialog {
         color: Theme.secondaryColor
 
         visible: mode == "import"
-        text: qsTr("Here you can Import Tokens from a file. Put in the file location and the password you used on export. Pull left to start the import.")
+        text: qsTr("Here you can Import Tokens from a file. Put in the file location and the password you used on export. Pull left to start the import. To import from Google Authenticator, pull down.")
       }
 
       Text {
