@@ -111,3 +111,12 @@ bool FileIO::mkpath(const QString& dirpath) {
   QDir dir(dirpath);
   return dir.mkpath(dirpath);
 }
+
+bool FileIO::remove(const QString& filename) {
+  if (filename.isEmpty()) {
+    emit error("Source is empty!");
+    return false;
+  }
+
+  return QFile::remove(filename);
+}

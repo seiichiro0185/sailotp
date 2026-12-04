@@ -46,6 +46,8 @@ Page {
   property string pendingImage: ""
   property string hint: qsTr("Tap the picture to start / stop scanning. Pull down to add Token manually or to scan a picture.")
 
+  Component.onDestruction: fileIO.remove(XDG_CACHE_DIR + "/qrscan.jpg")
+
   // Decode an image picked from the gallery once the picker page is gone
   onStatusChanged: {
     if (status === PageStatus.Active && pendingImage !== "") {
@@ -148,6 +150,8 @@ Page {
 
       onTagFound: {
         scanning = false
+        // The picture may contain secrets, don't leave it in the cache
+        fileIO.remove(XDG_CACHE_DIR + "/qrscan.jpg");
         if (URL.isMigration(tag)) {
           importMigration(tag);
           return;
@@ -172,7 +176,13 @@ Page {
         }
       }
 
-      onDecodingFinished: { if (succeeded==false && scanning) scanTimer.start(); }
+      onDecodingFinished: {
+        if (succeeded==false && scanning) {
+          scanTimer.start();
+        } else if (!scanning) {
+          fileIO.remove(XDG_CACHE_DIR + "/qrscan.jpg");
+        }
+      }
     }
 
     FileIO {
